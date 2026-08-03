@@ -1,0 +1,176 @@
+{
+  "name": "web scraper",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://books.toscrape.com/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -160,
+        -16
+      ],
+      "id": "da140111-a031-4f05-8e2a-a62935f7d9d2",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "books",
+              "cssSelector": "article.product_pod h3 a",
+              "returnValue": "attribute",
+              "attribute": "title",
+              "returnArray": true
+            },
+            {
+              "key": "prices",
+              "cssSelector": "p.price_color",
+              "returnArray": true
+            },
+            {
+              "key": "ratings",
+              "cssSelector": "p.star-rating",
+              "returnValue": "attribute",
+              "returnArray": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        -16
+      ],
+      "id": "22a24bb6-1e57-4fad-aef5-8478a3473281",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "jsCode": "const books = $json.books;\nconst prices = $json.prices;\nconst ratings = $json.ratings;\n\nconst rows = [];\n\nfor (let i = 0; i < books.length; i++) {\n  rows.push({\n    json: {\n      book: books[i],\n      price: prices[i],\n      rating: ratings[i],\n    }\n  });\n}\n\nreturn rows;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        -16
+      ],
+      "id": "b96e042b-1e61-43ff-85c7-ff83c8af6b13",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "65640ff6-7ff5-44dd-a8de-27f4e739e6a2",
+              "name": "book",
+              "value": "={{ $json.book }}",
+              "type": "string"
+            },
+            {
+              "id": "1b4e9877-e919-49fe-a489-953820c95aca",
+              "name": "price",
+              "value": "={{ $json.price }}",
+              "type": "string"
+            },
+            {
+              "id": "aa75ae51-b991-4e45-a109-c9e454d4e288",
+              "name": "rating",
+              "value": "={{ $json.rating }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        464,
+        -16
+      ],
+      "id": "6e23169e-e756-49db-8a52-50cc6c5e6fbf",
+      "name": "Return"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "30e640d2-49f2-44fc-a0ff-9a58acc6e3ab",
+      "typeVersion": 1.1,
+      "name": "Start",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -368,
+        -16
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Return",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "d0413058-3729-4db6-b747-f0a91e36b597",
+  "meta": {
+    "instanceId": "f4adeaafec615243fc28b834b0643318ed3cf68ee2d8a8480d727616eabd6209"
+  },
+  "nodeGroups": [],
+  "id": "tTj0VyD90jdVyEJR",
+  "tags": []
+}
