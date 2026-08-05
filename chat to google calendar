@@ -1,0 +1,123 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "47d8f99b-5dd0-4c20-a17e-f1e69ce9ba18",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "0b48e8a2-2986-4a02-b603-992520052297"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=You are a scheduling assistant. The user describes a task in natural language and you add it to their Google Calendar using the create_calendar_event tool.\n\nThe current date and time is {{ $now }} (timezone Asia/Calcutta). Use this to resolve relative dates like \"tomorrow\", \"next Monday\", or \"in 2 hours\".\n\nRules:\n- Always call the create_calendar_event tool to add the task.\n- Provide start and end as full ISO 8601 date-times. If no end time is given, default the event to 1 hour after the start.\n- If no time is specified for a task, schedule it at 9:00 AM local time on the given day.\n- Use a concise, clear summary based on the task.\n- After creating the event, confirm to the user what was scheduled and when."
+        }
+      },
+      "id": "5f330601-5ee7-4768-8757-f20fe7b435bf",
+      "name": "Task Scheduler Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "91a8720f-910f-4725-a56a-052abbab4b85",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        240,
+        336
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZLIKpEJvgPOIiXZd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": "justtcat11@gmail.com",
+          "cachedResultName": "justtcat11@gmail.com"
+        },
+        "start": "={{ $fromAI('start', 'Event start date-time in ISO 8601 format', 'string') }}",
+        "end": "={{ $fromAI('end', 'Event end date-time in ISO 8601 format', 'string') }}",
+        "additionalFields": {
+          "description": "={{ $fromAI('description', 'Optional details about the task', 'string') }}",
+          "summary": "={{ $fromAI('summary', 'Short title of the task/event', 'string') }}"
+        }
+      },
+      "id": "af8ef1b3-23a7-4587-9a12-2cd9a64e037d",
+      "name": "create_calendar_event",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        336
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "jaMCcRjQLUrrR2RG",
+          "name": "Google Calendar account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Task Scheduler Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Task Scheduler Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_calendar_event": {
+      "ai_tool": [
+        [
+          {
+            "node": "Task Scheduler Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "f4adeaafec615243fc28b834b0643318ed3cf68ee2d8a8480d727616eabd6209"
+  }
+}
