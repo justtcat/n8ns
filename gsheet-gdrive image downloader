@@ -1,0 +1,488 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1UUv117JbbBhFzUzWyzeAY1u45If3LlYDcrzwqoio3VY",
+          "mode": "list",
+          "cachedResultName": "scrapped data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UUv117JbbBhFzUzWyzeAY1u45If3LlYDcrzwqoio3VY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 713102350,
+          "mode": "list",
+          "cachedResultName": "demo",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UUv117JbbBhFzUzWyzeAY1u45If3LlYDcrzwqoio3VY/edit#gid=713102350"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "id": "fc1e7970-0742-4e5e-a7ad-ebc433914571",
+      "name": "New Row Added",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1216,
+        144
+      ],
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "7niBEg60wVNE9Ool",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "productLink",
+              "type": "string",
+              "value": "={{ $json.Link }}"
+            },
+            {
+              "id": "a2",
+              "name": "ringNumber",
+              "type": "string",
+              "value": "={{ $json['PO NO '] }}"
+            },
+            {
+              "id": "a3",
+              "name": "productJsonUrl",
+              "type": "string",
+              "value": "={{ $json.Link.replace(/\\/$/, '') }}.json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1e9425dc-b1b0-4f23-a561-8f6f0214ee2a",
+      "name": "Extract Link & Ring Number",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1024,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "=mimeType = 'application/vnd.google-apps.folder' and name = '{{ $('Extract Link & Ring Number').first().json.ringNumber }}' and trashed = false and '1heEPDyxyFtD_3N24KDCYgTA99ZD8DKZU' in parents",
+        "filter": {},
+        "options": {}
+      },
+      "id": "ccdcefba-38d9-4bbc-af2c-b228acc5e26c",
+      "name": "Search Existing Folder",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -832,
+        144
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "JjBefDRE2Yd5FBAe",
+          "name": "Google Drive account"
+        }
+      },
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Runs once for ALL items (even zero), so downstream nodes never get silently skipped.\nconst items = $input.all();\nif (items.length > 0 && items[0].json && items[0].json.id) {\n  return [{ json: { folderExists: true, folderId: items[0].json.id } }];\n}\nreturn [{ json: { folderExists: false, folderId: '' } }];"
+      },
+      "id": "51aa968f-fe90-45e8-aaf2-86fc32e37b5d",
+      "name": "Check Folder Exists",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -640,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.folderExists }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "94a56f89-88a2-4856-8c72-86066bc1d310",
+      "name": "Folder Exists?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -464,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "={{ $('Extract Link & Ring Number').first().json.ringNumber }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1heEPDyxyFtD_3N24KDCYgTA99ZD8DKZU",
+          "mode": "list",
+          "cachedResultName": "testdata3",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1heEPDyxyFtD_3N24KDCYgTA99ZD8DKZU"
+        },
+        "options": {}
+      },
+      "id": "30adccd1-57a2-45bb-a81c-efa26749d224",
+      "name": "Create Ring Folder",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -240,
+        256
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "JjBefDRE2Yd5FBAe",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f1",
+              "name": "folderId",
+              "type": "string",
+              "value": "={{ $json.folderId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c328648e-4897-4109-95a0-91536c7299ea",
+      "name": "Set Folder ID (existing)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -240,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "m1",
+              "name": "folderId",
+              "type": "string",
+              "value": "={{ $json.folderId || $json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a846a91e-7ee0-42a2-ab42-a952aed4dcb4",
+      "name": "Merge Folder ID",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -16,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Extract Link & Ring Number').first().json.productJsonUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c4f4d4d6-4bb9-44e7-909f-35be4c8a3db8",
+      "name": "Fetch Product JSON",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        208,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Shopify's {product-url}.json endpoint returns clean product data.\n// product.images[] are ONLY the product's own photos - no logos, badges, or theme graphics.\nconst body = $input.first().json;\nconst product = body.product || {};\nconst images = product.images || [];\n\nconst urls = images\n  .map(img => img.src)\n  .filter(Boolean)\n  .map(src => (src.startsWith('//') ? 'https:' + src : src));\n\nconst unique = [...new Set(urls)];\nreturn unique.map((url, idx) => ({ json: { imageUrl: url, imageIndex: idx + 1 } }));"
+      },
+      "id": "58b327a7-9fdd-4bf3-ae26-23689f1db248",
+      "name": "Extract Product Image URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "5e6cdc83-462b-4fcb-89b6-12170d86aeae",
+      "name": "Loop Over Images",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        656,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.imageUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "00beb8dc-cd47-46fb-953f-f2709dd09190",
+      "name": "Download Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Extract Link & Ring Number').first().json.ringNumber }}_{{ $json.imageIndex }}.jpg",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Merge Folder ID').first().json.folderId }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "3379f816-0f94-469e-8099-f97db75b72b0",
+      "name": "Upload to Ring Folder",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1104,
+        144
+      ],
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "JjBefDRE2Yd5FBAe",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "New Row Added": {
+      "main": [
+        [
+          {
+            "node": "Extract Link & Ring Number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Link & Ring Number": {
+      "main": [
+        [
+          {
+            "node": "Search Existing Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Existing Folder": {
+      "main": [
+        [
+          {
+            "node": "Check Folder Exists",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Folder Exists": {
+      "main": [
+        [
+          {
+            "node": "Folder Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Folder Exists?": {
+      "main": [
+        [
+          {
+            "node": "Set Folder ID (existing)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Ring Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Ring Folder": {
+      "main": [
+        [
+          {
+            "node": "Merge Folder ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Folder ID (existing)": {
+      "main": [
+        [
+          {
+            "node": "Merge Folder ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Folder ID": {
+      "main": [
+        [
+          {
+            "node": "Fetch Product JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Product JSON": {
+      "main": [
+        [
+          {
+            "node": "Extract Product Image URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Product Image URLs": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Images": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Upload to Ring Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to Ring Folder": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "f4adeaafec615243fc28b834b0643318ed3cf68ee2d8a8480d727616eabd6209"
+  }
+}
