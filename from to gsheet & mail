@@ -1,0 +1,426 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "job hiring form",
+        "formDescription": "fill in details",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "company name"
+            },
+            {
+              "fieldLabel": "name"
+            },
+            {
+              "fieldLabel": "email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "phone number",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "expectation",
+              "fieldType": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -96,
+        16
+      ],
+      "id": "62e2683d-47f8-4f35-9291-55e717cfef0b",
+      "name": "On form submission",
+      "webhookId": "e773e22a-d8c4-4b0b-98b2-4a60b210e7e0"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.expectation }}",
+                    "rightValue": 100000,
+                    "operator": {
+                      "type": "number",
+                      "operation": "lt"
+                    },
+                    "id": "be72b488-7140-4f60-b141-710a8a4a7201"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "accepted"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "10cfb62b-96aa-4974-b30f-4fdbecabad33",
+                    "leftValue": "={{ $json.expectation }}",
+                    "rightValue": 100000,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "declined"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        16
+      ],
+      "id": "576c17a2-2b60-40b0-86a6-53c7aca94d50",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "justtcat11@gmail.com",
+        "subject": "congratulations!!",
+        "emailType": "text",
+        "message": "hello, this email is to inform you that you are selected for this role.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        -80
+      ],
+      "id": "7e44bca6-7d71-4317-971a-b2c4ce8e1cee",
+      "name": "Send a message",
+      "webhookId": "6efb7a61-cfeb-4a32-befa-cb9c45db5755",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "zpj0fZdJ3JhBY8WK",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "justtcat11@gmail.com",
+        "subject": "company mail",
+        "message": "we are sorry to inform you that you are not selected for this role.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        112
+      ],
+      "id": "f8c268f1-ea46-4f28-944e-c10525033934",
+      "name": "Send a message1",
+      "webhookId": "5aabe40b-a06d-497c-a757-cf0fb2adb40f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "zpj0fZdJ3JhBY8WK",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1UUv117JbbBhFzUzWyzeAY1u45If3LlYDcrzwqoio3VY",
+          "mode": "list",
+          "cachedResultName": "scrapped data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UUv117JbbBhFzUzWyzeAY1u45If3LlYDcrzwqoio3VY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1045930799,
+          "mode": "list",
+          "cachedResultName": "zy",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UUv117JbbBhFzUzWyzeAY1u45If3LlYDcrzwqoio3VY/edit#gid=1045930799"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "company": "={{ $('On form submission').item.json['company name'] }}",
+            "name": "={{ $('On form submission').item.json.name }}",
+            "email": "={{ $('On form submission').item.json.email }}",
+            "number": "={{ $('On form submission').item.json['phone number'] }}",
+            "expectation": "={{ $('On form submission').item.json.expectation }}",
+            "decision": "accepted"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "number",
+              "displayName": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "expectation",
+              "displayName": "expectation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        -80
+      ],
+      "id": "f45fc0b2-02c4-45c0-9109-7fbd102763b9",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SkT3lMjkRD0D8C9y",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1UUv117JbbBhFzUzWyzeAY1u45If3LlYDcrzwqoio3VY",
+          "mode": "list",
+          "cachedResultName": "scrapped data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UUv117JbbBhFzUzWyzeAY1u45If3LlYDcrzwqoio3VY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1045930799,
+          "mode": "list",
+          "cachedResultName": "zy",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1UUv117JbbBhFzUzWyzeAY1u45If3LlYDcrzwqoio3VY/edit#gid=1045930799"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "company": "={{ $('On form submission').item.json['company name'] }}",
+            "name": "={{ $('On form submission').item.json.name }}",
+            "email": "={{ $('On form submission').item.json.email }}",
+            "number": "={{ $('On form submission').item.json['phone number'] }}",
+            "expectation": "={{ $('On form submission').item.json.expectation }}",
+            "decision": "declined"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "number",
+              "displayName": "number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expectation",
+              "displayName": "expectation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decision",
+              "displayName": "decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        112
+      ],
+      "id": "9d243e42-051d-4697-8415-95fe5611d00d",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SkT3lMjkRD0D8C9y",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f4adeaafec615243fc28b834b0643318ed3cf68ee2d8a8480d727616eabd6209"
+  }
+}
