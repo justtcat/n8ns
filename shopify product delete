@@ -1,0 +1,441 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "15bdd41c-4d99-4397-b244-40da839c34fc",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "40d9104d-0410-4298-9d39-6e144f03b7df",
+      "name": "Loop Products",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        672,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ \"https://\" + $json.subdomain + \".myshopify.com/admin/api/2025-01/products/\" + $json.productId + \".json\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Shopify-Access-Token",
+              "value": "={{ $json.accessToken }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "3858642a-095a-422b-bc85-aed14a0b8061",
+      "name": "Delete Product",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        0
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "Timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "id": "b2",
+              "name": "Store Name",
+              "type": "string",
+              "value": "={{ $('config').item.json['Store name'] }}"
+            },
+            {
+              "id": "b3",
+              "name": "Product ID",
+              "type": "string",
+              "value": "={{ $('Loop Products').item.json.product_id }}"
+            },
+            {
+              "id": "b5",
+              "name": "Status",
+              "type": "string",
+              "value": "={{ $('Loop Products').item.json.status }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b86b6746-2776-4111-b40b-eb0201982fd3",
+      "name": "Build Log Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ZQYEWNcdxSAHo7Xuhic7bGlYQJIeHvTGsDDFKlQQaYk",
+          "mode": "list",
+          "cachedResultName": "Product Deletation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZQYEWNcdxSAHo7Xuhic7bGlYQJIeHvTGsDDFKlQQaYk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "sh1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZQYEWNcdxSAHo7Xuhic7bGlYQJIeHvTGsDDFKlQQaYk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "={{ $json.Status }}",
+            "Time of Deletation": "={{ $now.setZone('Asia/Kolkata').format('d/M/yyyy hh:mm a') }}",
+            "Store Name": "={{ $json['Store Name'] }}",
+            "Product id": "={{ $json['Product ID'] }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "Store Name",
+              "displayName": "Store Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Product id",
+              "displayName": "Product id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Time of Deletation",
+              "displayName": "Time of Deletation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "9a2ba4a1-4fa4-46c1-90ca-bf98da02743f",
+      "name": "Log Deletion",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1344,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 0.55
+      },
+      "id": "28d13df7-a7d6-44c9-a937-363e1ccb993b",
+      "name": "Rate Limit Delay",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1568,
+        80
+      ],
+      "webhookId": "7e6e041e-6f8e-4654-a7d2-58a51bf7c306"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b1cc891b-8497-44d6-b4f3-f4fd42f361e0",
+              "leftValue": "={{ $json.hasNextPage }}",
+              "rightValue": "false",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        80
+      ],
+      "id": "46664ddf-bb11-49e5-b9b6-c8ef26b47161",
+      "name": "has error?"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Accumulate this page's products into workflow static data\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.products) {\n  staticData.products = [];\n}\nconst p = $json.data.products;\n\n// Store all products from this page\nfor (const node of p.nodes) {\n  staticData.products.push({\n    id: node.id,\n    title: node.title,\n    status: node.status,\n    onlineStoreUrl: node.onlineStoreUrl,\n    description: node.description,\n    tags: node.tags,\n    category: node.category,\n    ringDesign: node.ringDesign,\n    stoneShape: node.stoneShape\n  });\n}\n\n// Pass pagination info to the next iteration\nreturn {\n  json: {\n    cursor: p.pageInfo.endCursor,\n    hasNextPage: p.pageInfo.hasNextPage\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ea4adf76-236b-49cb-940b-9e4e1daef91b",
+      "name": "check errors"
+    },
+    {
+      "parameters": {
+        "endpoint": "=https://637f76-c9.myshopify.com/admin/api/2026-04/graphql.json ",
+        "query": "query GetProducts($cursor: String) {\n  products(first: 250, after: $cursor) {\n    pageInfo {\n      hasNextPage\n      endCursor\n    }\n\n    nodes {\n      id\n      title\n      status\n      \n      category {\n               id\n               name\n               fullName\n        }\n    }\n  }\n}",
+        "variables": "={{ { cursor: $json.cursor || null } }}",
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "X-Shopify-Access-Token",
+              "value": "=add your access token"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.graphql",
+      "typeVersion": 1.1,
+      "position": [
+        -224,
+        80
+      ],
+      "id": "9ca3c544-aa44-4650-86a2-574949b922bc",
+      "name": "fetch products"
+    },
+    {
+      "parameters": {
+        "jsCode": "const staticData = $getWorkflowStaticData('global');\n\nconst nodes = staticData.products || [];\n\nconst hasNextPage = $input.first().json.hasNextPage;\nconst lastCursor = $input.first().json.cursor;\n\nreturn nodes.map(n => {\n\n  const tags = (n.tags || []).join(\", \");\n\n  return {\n    json: {\n      product_id: n.id,\n      tags,\n      status: n.status || \"\",\n      hasNextPage,\n      cursor: lastCursor\n    }\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        80
+      ],
+      "id": "e843e6e4-335d-4501-8d13-0e6198b7b58c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "03ba83c5-9d8c-41bc-9b52-6002633d13be",
+              "name": "Store name",
+              "value": "Elysian Carats",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -416,
+        80
+      ],
+      "id": "fe8ecaf6-9867-4d31-b1b7-a6db98187c8e",
+      "name": "config"
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Products": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Delete Product",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete Product": {
+      "main": [
+        [
+          {
+            "node": "Build Log Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Log Row": {
+      "main": [
+        [
+          {
+            "node": "Log Deletion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Deletion": {
+      "main": [
+        [
+          {
+            "node": "Rate Limit Delay",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rate Limit Delay": {
+      "main": [
+        [
+          {
+            "node": "Loop Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "has error?": {
+      "main": [
+        [
+          {
+            "node": "fetch products",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check errors": {
+      "main": [
+        [
+          {
+            "node": "has error?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fetch products": {
+      "main": [
+        [
+          {
+            "node": "check errors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Loop Products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "config": {
+      "main": [
+        [
+          {
+            "node": "fetch products",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "f4adeaafec615243fc28b834b0643318ed3cf68ee2d8a8480d727616eabd6209"
+  }
+}
